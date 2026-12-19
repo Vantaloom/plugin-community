@@ -107,23 +107,19 @@ function CommunityFeedbackPage({ ctx }) {
                 onChange: (e) => setTitle(e.target.value),
                 placeholder: "简明概括遇到的问题或建议",
                 className: "h-8 flex-1",
-              })
+              }),
+              React.createElement(
+                Button,
+                { type: "submit", size: "sm", disabled: submitting || !title.trim() || !content.trim() },
+                submitting ? "提交中…" : "提交反馈"
+              )
             ),
             React.createElement(Textarea, {
               value: content,
               onChange: (e) => setContent(e.target.value),
               placeholder: "补充复现步骤、平台环境或期望行为…",
               rows: 4,
-            }),
-            React.createElement(
-              "div",
-              { className: "flex justify-end" },
-              React.createElement(
-                Button,
-                { type: "submit", size: "sm", disabled: submitting || !title.trim() || !content.trim() },
-                submitting ? "提交中…" : "提交反馈"
-              )
-            )
+            })
           )
     ),
     React.createElement(
