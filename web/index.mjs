@@ -140,7 +140,7 @@ function CommunityFeedbackPage({ ctx }) {
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!title.trim() || !content.trim()) return
+    if (submitting || !title.trim() || !content.trim()) return
     if (shot && shot.size > 8 * 1024 * 1024) {
       toast.error("截图过大（上限 8MB）")
       return
@@ -157,9 +157,19 @@ function CommunityFeedbackPage({ ctx }) {
         toast.error(`提交反馈失败 (HTTP ${res.status})`)
         return
       }
-      const created = await res.json()
-      const issueID = String(created?.issue?.id || "")
-      if (shot && issueID) {
+      setTitle("")
+      setContent("")
+      setShot(null)
+      if (fileInputRef.current) fileInputRef.current.value = ""
+      void loadIssues()
+      if (!shot) {
+        toast.success("反馈已提交至 Vantaloom Hub")
+        return
+      }
+      try {
+        const created = await res.json()
+        const issueID = String(created?.issue?.id || "")
+        if (!issueID) throw new Error("缺少反馈编号")
         const dataBase64 = await fileToBase64(shot)
         const imgRes = await fetch(`${endpoint}/official.community/api/issues/${encodeURIComponent(issueID)}/images`, {
           method: "POST",
@@ -167,16 +177,12 @@ function CommunityFeedbackPage({ ctx }) {
           credentials: "include",
           body: JSON.stringify({ filename: shot.name || "screenshot.png", mime: shot.type || "image/png", dataBase64 }),
         })
-        if (!imgRes.ok) {
-          toast.error(`反馈已创建，但截图上传失败 (HTTP ${imgRes.status})`)
-        }
+        if (!imgRes.ok) throw new Error(`HTTP ${imgRes.status}`)
+        toast.success("反馈和截图已提交至 Vantaloom Hub")
+        void loadIssues()
+      } catch (err) {
+        toast.error(`反馈已创建，截图上传失败（${err instanceof Error ? err.message : String(err)}）`)
       }
-      setTitle("")
-      setContent("")
-      setShot(null)
-      if (fileInputRef.current) fileInputRef.current.value = ""
-      toast.success("反馈已提交至 Vantaloom Hub")
-      void loadIssues()
     } catch (err) {
       toast.error(err instanceof Error ? err.message : String(err))
     } finally {
