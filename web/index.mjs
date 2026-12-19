@@ -50,9 +50,8 @@ function CommunityFeedbackPage({ ctx }) {
         credentials: "include",
         body: JSON.stringify({
           title: title.trim(),
-          category,
-          description: content.trim(),
-          clientVersion: "1.0.0",
+          type: category,
+          content: content.trim(),
         }),
       })
       if (!res.ok) {
@@ -101,7 +100,7 @@ function CommunityFeedbackPage({ ctx }) {
                 },
                 React.createElement("option", { value: "bug" }, "缺陷报告"),
                 React.createElement("option", { value: "feature" }, "功能建议"),
-                React.createElement("option", { value: "question" }, "使用咨询")
+                React.createElement("option", { value: "other" }, "使用咨询")
               ),
               React.createElement(Input, {
                 value: title,
