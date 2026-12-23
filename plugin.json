@@ -8,6 +8,13 @@
   "category": "panel",
   "summary": "向 Vantaloom 提交问题和建议，查看回复",
   "description": "登录 Hub 账号后提交问题报告和功能建议，查看处理状态和官方回复。",
+  "translations": {
+    "en": {
+      "name": "Community and feedback",
+      "summary": "Send problems and ideas to Vantaloom and read the replies",
+      "description": "Sign in with a Hub account to report problems and suggest features, and to see their status and the official replies."
+    }
+  },
   "permissions": [
     "network"
   ],
